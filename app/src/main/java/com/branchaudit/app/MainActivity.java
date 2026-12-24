@@ -6,6 +6,11 @@ import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
+import android.content.ClipData;
+import android.net.Uri;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -30,6 +35,26 @@ public class MainActivity extends Activity {
             .setType("text/csv")
             .putExtra(Intent.EXTRA_TITLE, "branch-scores.csv");
         runOnUiThread(() -> startActivityForResult(i, 1));
+    }
+
+    @JavascriptInterface public void shareCsv(String data, String name) {
+        try {
+            File dir = new File(getCacheDir(), "share");
+            dir.mkdirs();
+            File file = new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "_"));
+            try (OutputStream out = new FileOutputStream(file)) {
+                out.write(data.getBytes(StandardCharsets.UTF_8));
+            }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
+            Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/csv")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri("", uri));
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, "إرسال التقييم")));
+        } catch (Exception e) {
+            runOnUiThread(() -> Toast.makeText(this, "تعذر الإرسال", Toast.LENGTH_LONG).show());
+        }
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
