@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقييم الفروع</title>
+<meta name="claude:search" content="A branch food-safety audit checklist in Arabic. Users rate each item, get a score and grade per branch, add branches, keep inspection history and export CSV.">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--tx:#14231b;--mu:#66756c;--ln:#dde5e0;--br:#14532d;--onbr:#fff;--ok:#15803d;--mid:#b45309;--no:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1511;--card:#17211b;--tx:#e8efe9;--mu:#98a89e;--ln:#2a382f;--br:#1f6b3d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--br);color:var(--onbr);padding:12px 16px}
+header h1{margin:0;font-size:18px}header button{background:transparent;border-color:#ffffff66}main{max-width:640px;margin:auto;padding:12px}
+button,input,textarea{font:inherit;color:inherit}button{border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:8px 12px;min-height:42px;cursor:pointer}
+button.p{background:var(--br);color:var(--onbr);border-color:var(--br)}input,textarea{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.wrap{flex-wrap:wrap}
+.mu{color:var(--mu);font-size:13px}.big{font-size:30px;font-weight:700}
+.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%}
+.badge{color:#fff;border-radius:20px;padding:1px 10px;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.seg button[aria-pressed=true]{color:#fff;border-color:transparent}
+.s2[aria-pressed=true]{background:var(--ok)}.s1[aria-pressed=true]{background:var(--mid)}.s0[aria-pressed=true]{background:var(--no)}
+summary{cursor:pointer;font-weight:600}.en{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<header><div class="row"><h1 id="title">تقييم الفروع</h1><button id="back" hidden>رجوع</button></div><div id="status" style="font-size:12px"></div></header>
+<main id="main"></main>
+<script>
+const D={"sections": ["تدريب ونظافة العاملين", "البنية التحتية", "مكافحة الآفات", "النظافة والتطهير", "ممارسات التشغيل الجيدة", "التتبع والاستدعاء", "النقل والسيارات", "إدارة المخلفات", "شكاوى العملاء", "المراجعة الداخلية", "إجراءات الأمراض"], "items": [[0, "وجود إجراء وخطة سنوية لتدريب متداولي الأغذية على سلامة الغذاء مع توثيق سجلات التدريب", "Availability of a procedure and annual plan to train/educate food handlers on food safety aspects and document training records"], [0, "التزام العاملين بطريقة غسل الأيدي الصحيحة وبالتكرار المناسب", "Staff comply with proper handwashing techniques and appropriate frequency"], [0, "معرفة العاملين بأعراض المرض الواجب الإبلاغ عنها، وتفعيل إجراء الاستبعاد والعودة للعمل", "Staff are aware of illness symptoms requiring reporting/exclusion from food handling, and exclusion/return-to-work procedure is active"], [1, "موقع المنشأة بعيد عن مصادر التلوث مع إجراءات وقائية (محيط خالٍ من القمامة والحشائش والآفات)", "Facility location is away from contamination sources with preventive measures (surrounding area free of garbage, weeds, and pests)"], [1, "المناطق الخارجية ممهدة ومغطاة بالخرسانة أو الأسفلت", "External areas are paved and covered with concrete or asphalt"], [1, "قنوات الصرف داخل حرم المنشأة (خارج مناطق تداول الغذاء) محكمة الغلق", "Drainage channels inside the facility premises (outside food handling areas) are properly sealed"], [1, "إحكام غلق الأبواب ووصلات السقف مع الحائط والأبواب مع الأرضية", "All facility enclosures (doors, ceiling-wall junctions, door-floor junctions) are tightly sealed"], [1, "حماية كافية (ستائر هوائية أو شرائحية أو سلك ضيق) على كل الفتحات لمنع دخول الآفات", "Adequate protection (air curtains, strip curtains, or fine mesh) on all openings (doors, vents, windows) to prevent pest entry"], [1, "الأرضيات ملساء ومتينة وسهلة التنظيف وخالية من الشقوق والفجوات", "Floors are smooth, durable, easy to clean, and free of cracks and cavities"], [1, "التقاء الأرضية بالحائط منحني وسهل التنظيف والتطهير", "Floor-to-wall junctions are coved and easy to clean and sanitize"], [1, "الأسقف والحوائط والتركيبات العلوية ملساء وسليمة وخالية من الشقوق", "Ceilings, walls, and overhead fixtures are smooth, intact, and free of cracks"], [1, "تهوية كافية لمنع الرطوبة والروائح", "Adequate ventilation is provided to prevent humidity and odors"], [1, "مساحة كافية للحركة والتداول بدون تكدس", "Sufficient space is available for movement and handling without crowding"], [1, "أسطح الأبواب والشبابيك ملساء وغير منفذة وسهلة التنظيف (اختبار الفراغ: لا يمر قلم من الأسفل)", "Door and window surfaces are smooth, non-absorbent, easy to clean/sanitize (gap check: pen cannot pass underneath)"], [1, "الأسطح الملامسة للغذاء والمعدات والأدوات متينة ومقاومة للصدأ وملساء وسهلة التطهير", "Food-contact surfaces, equipment, and utensils are durable, rust-resistant, smooth, and easy to clean and sanitize"], [1, "عدد كافٍ من أحواض غسل الأيدي مع ملصقات إرشادية وسلال مهملات", "Adequate number of handwashing facilities proportional to staff count and operational area, with instructional posters and waste bins"], [1, "غرف تغيير ملابس مناسبة وأماكن مخصصة للراحة (أكل وشرب وتدخين)", "Suitable changing rooms for staff and designated break areas (eating, drinking, smoking)"], [1, "إضاءة كافية لإدارة العمليات", "Adequate lighting sources are provided to properly manage facility operations"], [1, "وحدات الإضاءة محمية أو مقاومة للكسر لمنع تلوث الغذاء", "Lighting fixtures are protected/shattered-proof to prevent food contamination if broken"], [1, "جراج سيارات البيع مزود بفيش كهرباء للتبريد (Standby)", "Sales vehicle garage is equipped with electric cooling plugs (standby units) to run refrigeration units on electricity"], [1, "مخزن أو غرفة منفصلة مطابقة لاستلام وفرز المرتجعات", "Dedicated, compliant separate warehouse/room for receiving and sorting returned products"], [1, "تهوية طبيعية أو ميكانيكية كافية للتحكم في الحرارة والرطوبة ومنع التكثف", "Adequate natural or mechanical ventilation to control temperature/humidity and prevent condensation"], [2, "وجود إجراء مكافحة آفات وخريطة الموقع وكروت متابعة المصائد ومحطات الطعوم", "Availability of a pest control procedure, site map, and bait station/trap monitoring cards"], [2, "برنامج مكافحة آفات داخلي فعال (عمالة مدربة أو شركة مرخصة)", "Effective internal pest control program (by trained staff or licensed pest control contractor)"], [2, "التحقق الدوري من فعالية نظام المكافحة (زيارات متابعة وتحليل اتجاهات)", "Regular verification of pest control system effectiveness (monitoring visits and trend analysis)"], [2, "وجود صواعق الحشرات الضوئية بالقرب من أبواب الدخول", "Availability of insect light traps (fly killers) near entry doors"], [2, "توافر مستندات و MSDS للمواد المستخدمة في المكافحة", "Availability of documentation/MSDS for chemicals used in pest control"], [2, "لا توجد مصائد أو محطات مكافحة مكسورة أو مفقودة", "No broken or missing pest control traps/stations"], [2, "عدم وجود آفات أو آثار نشاطها داخل المنشأة", "Absence of pests or signs of pest activity inside the facility"], [3, "برنامج نظافة داخلي فعال أو تعاقد مع شركة نظافة مرخصة", "Effective internal cleaning program or contract with a licensed cleaning company"], [3, "تطبيق خطة النظافة فعلياً على كل المناطق والمعدات والأدوات", "Cleaning plan is actively implemented across all facility areas, equipment, and tools"], [3, "وجود سجلات نظافة بمواعيد التنظيف الدورية", "Availability of cleaning records showing scheduled periodic cleaning dates"], [3, "مواد التنظيف والتطهير معتمدة وآمنة غذائياً", "Cleaning and sanitizing chemicals are approved and food-safe"], [3, "أحواض الأيدي مزودة بمياه مضبوطة الحرارة وصابون سائل ومناديل ورقية", "Handwashing facilities are supplied with temperature-controlled water, liquid soap, and paper towels"], [3, "نظافة معدات التداول وأدوات النظافة مع سجلات جرد ومتابعة", "Cleanliness of handling equipment and cleaning tools, with inventory and follow-up logs"], [4, "سعة تخزينية مناسبة لحجم المخزن مع ترك مسافة 18 بوصة من الحوائط", "Adequate storage capacity matching warehouse volume, with proper 18-inch clearance from walls"], [4, "كل البالتات عليها كروت تعريف (اسم الصنف وتاريخ الإنتاج والانتهاء والتشغيلة)", "All pallets inside warehouses have identification cards (item name, production/expiry date, batch)"], [4, "استلام كل الكميات الواردة طبقاً لإجراء الاستلام مع سجلات الفحص", "All incoming quantities are received per receiving procedure/instructions with inspection logs"], [4, "ممرات كافية بين البالتات للتنظيف وفحص الآفات", "Sufficient aisles between pallets to allow easy cleaning and pest inspection"], [4, "كل البالتات والمنتجات نظيفة وخالية من الأتربة", "All pallets and products are clean and free of dust"], [4, "تطبيق نظام FEFO (ما ينتهي أولاً يُصرف أولاً)", "FEFO (First Expired, First Out) system is implemented"], [4, "التخلص الدوري من المنتجات التالفة ونقلها للمنطقة المخصصة", "Damaged products are regularly disposed of to prevent accumulation and sent to designated area"], [4, "عدم تحميل منتجات غير مطابقة أو مواد غير غذائية على سيارات البيع", "No non-conforming products or non-food materials are loaded onto sales vehicles"], [4, "وجود فورك ليفت كهربائي داخل المخزن", "Availability of an electric forklift inside the warehouse"], [4, "لا توجد بالتات مكسورة أو مائلة داخل المخزن", "No broken or tilted pallets inside the warehouse"], [4, "كل الأدوات والمعدات نظيفة ومنظمة", "All tools and equipment are clean and organized"], [4, "مناطق التخزين الجاف بدرجة حرارة مناسبة وتهوية جيدة وحماية من الحرارة والشمس", "Dry storage areas maintain appropriate temperature, good ventilation, and protection from heat/sunlight"], [4, "مناطق التبريد والتجميد بدرجات حرارة مناسبة مع سجلات متابعة مستمرة", "Chilled and frozen storage areas maintain appropriate temperatures with continuous monitoring logs"], [4, "الإبلاغ الفوري عن أي انحراف حرارة بالثلاجات والمجمدات مع إجراء تصحيحي", "Any temperature deviations in cold rooms/freezers are promptly reported with corrective actions"], [4, "عدم وجود منتجات منتهية أو تالفة أو بدون تاريخ داخل المخازن", "Absence of expired, damaged, or undated products inside storage areas"], [4, "كشف طبي قبل التعيين لعمال المخازن (شهادات صحية سارية)", "Pre-employment medical examinations for warehouse staff (valid health certificates)"], [4, "تعليمات وسجلات متابعة الزجاج والبلاستيك الصلب داخل المخازن", "Instructions and monitoring logs for glass/hard plastic materials inside storage areas"], [4, "خطة معايرة لأجهزة القياس والمتابعة (مثل الترمومترات)", "Calibration plan for measuring and monitoring devices/equipment (e.g., thermometers)"], [4, "منع الأكل والشرب والتدخين داخل مناطق التخزين", "No eating, drinking, or smoking inside storage areas"], [5, "نظام وسجلات لسحب واستدعاء المنتجات غير المطابقة من السوق", "System and records allowing withdrawal and recall of non-conforming products from the market"], [5, "إجراءات تعريف وتتبع المنتج النهائي (مثل تقرير الرصيد اليومي)", "Identification and traceability procedures for finished products (e.g., daily on-hand stock report)"], [6, "سجلات نظافة وفحص سيارات البيع طبقاً للإجراء", "Cleaning and inspection records for sales vehicles per established procedure"], [6, "الحالة العامة لصندوق السيارة (لا شروخ أو كسور أو تلف بالأرضية والجوانب)", "General condition of vehicle cargo boxes (no cracks, breaks, or damage in floors/walls)"], [6, "سيارات البيع مزودة بفيش كهرباء للتبريد (Standby)", "Sales vehicles are equipped with electric cooling plugs (standby units)"], [6, "تسجيل حرارة السيارات أثناء التحميل ونقل المنتجات الواردة والصادرة", "Recording truck temperatures during loading and transport of incoming and outgoing products"], [7, "حاويات أو خزانات مناسبة للتخلص من المخلفات خارج المنشأة", "Waste disposal facilities outside the premises (suitable collection bins/tanks)"], [8, "إجراء وسجلات للتعامل مع شكاوى العملاء", "Procedure and logs for handling customer complaints"], [9, "خطة مراجعة داخلية سنوية وإجراءات تصحيحية موثقة", "Annual internal audit plan and documented corrective actions taken"], [10, "إجراء للتعامل مع حالات وأعراض الأمراض المنقولة بالغذاء", "Procedure for handling foodborne illness cases/symptoms"]], "seed": []}, KEY='branch-audit-v1', PTS={'0':0,'1':3,'2':5}, N=D.items.length;
+let docs={}, cur=null, db=null, dl=null, ready=false, filter=false, armed=null, open={0:1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function branches(){const m={};D.seed.forEach(b=>m[b.id]=b);Object.assign(m,docs);
+ return Object.values(m).filter(b=>!b.deleted).map(b=>({notes:{},history:[],...b}))}
+const get=id=>branches().find(b=>b.id===id);
+function score(a,sec){let p=0,n=0,t=0;D.items.forEach((it,i)=>{if(sec!=null&&it[0]!==sec)return;t++;if(a[i] in PTS){p+=PTS[a[i]];n++}});
+ return{p,n,t,pc:n?p/(n*5)*100:null}}
+function grade(pc){if(pc==null)return['لم يبدأ','#6b7280'];if(pc>=90)return['ممتاز','#15803d'];if(pc>=80)return['جيد جداً','#4d7c0f'];if(pc>=70)return['جيد','#a16207'];if(pc>=60)return['مقبول','#c2410c'];return['ضعيف','#b91c1c']}
+const pct=v=>v==null?'—':v.toFixed(1)+'%';
+const badge=s=>{const g=grade(s.pc);return`<span class="badge" style="background:${g[1]}">${g[0]}${s.n&&s.n<s.t?' (مبدئي)':''}</span>`};
+const bar=pc=>`<div class="bar"><i style="width:${pc||0}%;background:${grade(pc)[1]}"></i></div>`;
+let chain=Promise.resolve();
+function save(b){docs[b.id]=b;
+ if(db){const copy=JSON.parse(JSON.stringify(b));chain=chain.then(()=>db.doc('branches/'+b.id).set(copy)).then(()=>$('status').textContent='تم الحفظ',()=>$('status').textContent='تعذر الحفظ، حاول مرة أخرى')}
+ else try{localStorage.setItem(KEY,JSON.stringify(docs));$('status').textContent='تم الحفظ على هذا الجهاز'}catch(e){$('status').textContent='تنبيه: المتصفح لا يحفظ البيانات'}}
+function render(){
+ if(!ready){$('main').innerHTML='<p class="mu">جار التحميل…</p>';return}
+ const b=cur&&get(cur);$('back').hidden=!b;$('title').textContent=b?b.name:'تقييم الفروع';
+ b?renderBranch(b):renderHome()}
+function renderHome(){
+ const l=branches().map(b=>({b,s:score(b.a)})).sort((x,y)=>(y.s.pc??-1)-(x.s.pc??-1));
+ const r=l.filter(x=>x.s.n), avg=r.length?r.reduce((t,x)=>t+x.s.pc,0)/r.length:null;
+ $('main').innerHTML=`<div class="card"><div class="mu">متوسط الفروع المقيّمة</div><div class="big">${pct(avg)}</div>${bar(avg)}</div>`+
+ l.map((x,i)=>`<div class="card" data-open="${esc(x.b.id)}" role="button" tabindex="0"><div class="row"><b>${i+1}. ${esc(x.b.name)}</b>${badge(x.s)}</div><div class="row"><span class="big">${pct(x.s.pc)}</span><span class="mu">${x.s.p} نقطة · ${x.s.n}/${N} بند</span></div>${bar(x.s.pc)}</div>`).join('')+
+ `<div class="card"><label for="nb">إضافة فرع جديد</label><div class="row"><input id="nb" placeholder="اسم الفرع"><button class="p" id="add">إضافة</button></div></div>
+ <button id="csv" style="width:100%">تصدير كل النتائج (CSV)</button><p id="msg" class="mu"></p>`}
+function renderBranch(b){
+ const s=score(b.a);
+ let h=`<div class="card"><div class="row"><span class="big">${pct(s.pc)}</span>${badge(s)}</div>${bar(s.pc)}<div class="mu">${s.p} من ${N*5} نقطة · تم تقييم ${s.n} من ${N}</div></div>
+ <div class="row wrap" style="margin-bottom:10px"><button id="flt">${filter?'عرض كل البنود':'عرض غير المكتمل فقط'}</button><button id="new">${armed==='new'?'اضغط للتأكيد':'تفتيش جديد (تفريغ)'}</button></div>`;
+ D.sections.forEach((name,k)=>{const q=score(b.a,k);
+  const its=D.items.map((it,i)=>[it,i]).filter(([it,i])=>it[0]===k&&(!filter||b.a[i]!=='2'));
+  if(!its.length)return;
+  h+=`<details class="card" data-sec="${k}" ${open[k]?'open':''}><summary><div class="row"><span>${name}</span><span style="color:${grade(q.pc)[1]}">${pct(q.pc)}</span></div>${bar(q.pc)}</summary>`+
+  its.map(([it,i])=>`<div style="border-top:1px solid var(--ln);margin-top:10px;padding-top:8px"><div>${i+1}. ${it[1]}</div><div class="mu en">${esc(it[2])}</div><div class="seg">${[['2','مكتمل 5'],['1','جاري 3'],['0','غير مكتمل 0']].map(([v,t])=>`<button class="s${v}" data-i="${i}" data-v="${v}" aria-pressed="${b.a[i]===v}">${t}</button>`).join('')}</div><input data-note="${i}" aria-label="ملاحظة" placeholder="ملاحظة (اختياري)" value="${esc(b.notes[i]||'')}"></div>`).join('')+`</details>`});
+ h+=`<div class="card"><b>سجل التفتيشات</b><div class="mu">${b.history.map(x=>`${esc(x.d)} — ${pct(x.pc)} ${grade(x.pc)[0]}`).reverse().join('<br>')||'لا يوجد بعد'}</div><button class="p" id="snap" ${s.n<N?'disabled':''} style="width:100%;margin-top:8px">${s.n<N?'أكمل كل البنود لاعتماد التقييم':'اعتماد تقييم اليوم'}</button></div>
+ <div class="card"><label for="rn">اسم الفرع</label><div class="row"><input id="rn" value="${esc(b.name)}"><button id="ren">تغيير</button></div><button id="del" style="margin-top:8px;color:var(--no)">${armed==='del'?'اضغط مرة أخرى لحذف الفرع':'حذف الفرع'}</button></div>`;
+ const y=scrollY;$('main').innerHTML=h;scrollTo(0,y);
+ $('main').querySelectorAll('details').forEach(d=>d.ontoggle=()=>open[d.dataset.sec]=d.open?1:0)}
+async function exportCsv(){
+ const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['Branch','No.','Section','Item','Status','Score','Note','Branch %','Rating']];
+ branches().forEach(b=>{const s=score(b.a);D.items.forEach((it,i)=>rows.push([b.name,i+1,D.sections[it[0]],it[2],({'2':'Completed','1':'In Progress','0':'Not Completed'})[b.a[i]]||'',PTS[b.a[i]]??'',b.notes[i]||'',s.pc==null?'':s.pc.toFixed(1),grade(s.pc)[0]]))});
+ const data='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+ try{if(window.Android)Android.saveCsv(data);
+  else if(dl)await dl.save({filename:'branch-scores.csv',data});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='branch-scores.csv';a.click()}}
+ catch(e){$('msg').textContent='لم يتم حفظ الملف'}}
+$('back').onclick=()=>{cur=null;armed=null;render();scrollTo(0,0)};
+$('main').addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-open]');if(!t)return;
+ if(t.dataset.open){cur=t.dataset.open;open={0:1};filter=false;render();scrollTo(0,0);return}
+ if(t.id==='add'){const n=$('nb').value.trim();if(!n)return $('nb').focus();const id='n'+Date.now().toString(36);save({id,name:n,a:'-'.repeat(N),notes:{},history:[]});cur=id;open={0:1};render();scrollTo(0,0);return}
+ if(t.id==='csv')return exportCsv();
+ const b=cur&&get(cur);if(!b)return;const was=armed;armed=null;
+ if(t.dataset.i){const a=b.a.split('');a[+t.dataset.i]=t.dataset.v;b.a=a.join('');save(b)}
+ else if(t.id==='flt')filter=!filter;
+ else if(t.id==='new'){if(was!=='new')armed='new';else{b.a='-'.repeat(N);b.notes={};save(b)}}
+ else if(t.id==='snap'){const d=new Date().toLocaleDateString('en-CA');b.history=b.history.filter(x=>x.d!==d).concat({d,pc:score(b.a).pc,a:b.a,notes:{...b.notes}}).slice(-24);save(b)}
+ else if(t.id==='ren'){const n=$('rn').value.trim();if(n){b.name=n;save(b)}}
+ else if(t.id==='del'){if(was!=='del')armed='del';else{save({...b,deleted:true});cur=null}}
+ render()});
+$('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.open)e.target.click()});
+$('main').addEventListener('change',e=>{const i=e.target.dataset.note;if(i==null)return;const b=get(cur);b.notes={...b.notes,[i]:e.target.value};save(b)});
+function local(){try{docs=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;render()}
+(async()=>{render();
+ if(!window.claude?.use)return local();
+ dl=await claude.use('downloads');db=await claude.use('db');if(!db)return local();
+ db.collection('branches').onSnapshot(s=>{docs={};s.docs.forEach(d=>docs[d.id]=JSON.parse(JSON.stringify(d.data())));ready=true;
+  if(!document.activeElement?.matches('input'))render()},()=>{$('status').textContent='تعذر تحميل البيانات'})})();
+</script>
+</body>
+</html>
