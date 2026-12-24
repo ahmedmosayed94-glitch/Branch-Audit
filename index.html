@@ -66,17 +66,20 @@ function renderBranch(b){
   h+=`<details class="card" data-sec="${k}" ${open[k]?'open':''}><summary><div class="row"><span>${name}</span><span style="color:${grade(q.pc)[1]}">${pct(q.pc)}</span></div>${bar(q.pc)}</summary>`+
   its.map(([it,i])=>`<div style="border-top:1px solid var(--ln);margin-top:10px;padding-top:8px"><div>${i+1}. ${it[1]}</div><div class="mu en">${esc(it[2])}</div><div class="seg">${[['2','مكتمل 5'],['1','جاري 3'],['0','غير مكتمل 0']].map(([v,t])=>`<button class="s${v}" data-i="${i}" data-v="${v}" aria-pressed="${b.a[i]===v}">${t}</button>`).join('')}</div><input data-note="${i}" aria-label="ملاحظة" placeholder="ملاحظة (اختياري)" value="${esc(b.notes[i]||'')}"></div>`).join('')+`</details>`});
  h+=`<div class="card"><b>سجل التفتيشات</b><div class="mu">${b.history.map(x=>`${esc(x.d)} — ${pct(x.pc)} ${grade(x.pc)[0]}`).reverse().join('<br>')||'لا يوجد بعد'}</div><button class="p" id="snap" ${s.n<N?'disabled':''} style="width:100%;margin-top:8px">${s.n<N?'أكمل كل البنود لاعتماد التقييم':'اعتماد تقييم اليوم'}</button></div>
+ <button class="p" id="send" ${s.n<N?'disabled':''} style="width:100%;margin-bottom:10px">${s.n<N?'أكمل كل البنود لإرسال التقييم':'إرسال التقييم (Excel)'}</button><p id="msg" class="mu"></p>
  <div class="card"><label for="rn">اسم الفرع</label><div class="row"><input id="rn" value="${esc(b.name)}"><button id="ren">تغيير</button></div><button id="del" style="margin-top:8px;color:var(--no)">${armed==='del'?'اضغط مرة أخرى لحذف الفرع':'حذف الفرع'}</button></div>`;
  const y=scrollY;$('main').innerHTML=h;scrollTo(0,y);
  $('main').querySelectorAll('details').forEach(d=>d.ontoggle=()=>open[d.dataset.sec]=d.open?1:0)}
-async function exportCsv(){
+async function exportCsv(only){
  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  const rows=[['Branch','No.','Section','Item','Status','Score','Note','Branch %','Rating']];
- branches().forEach(b=>{const s=score(b.a);D.items.forEach((it,i)=>rows.push([b.name,i+1,D.sections[it[0]],it[2],({'2':'Completed','1':'In Progress','0':'Not Completed'})[b.a[i]]||'',PTS[b.a[i]]??'',b.notes[i]||'',s.pc==null?'':s.pc.toFixed(1),grade(s.pc)[0]]))});
+ (only?[only]:branches()).forEach(b=>{const s=score(b.a);D.items.forEach((it,i)=>rows.push([b.name,i+1,D.sections[it[0]],it[2],({'2':'Completed','1':'In Progress','0':'Not Completed'})[b.a[i]]||'',PTS[b.a[i]]??'',b.notes[i]||'',s.pc==null?'':s.pc.toFixed(1),grade(s.pc)[0]]))});
  const data='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
- try{if(window.Android)Android.saveCsv(data);
+ try{const d=new Date().toLocaleDateString('en-CA');
+  if(only&&window.Android)Android.shareCsv(data,only.name+' '+d+'.csv');
+  else if(window.Android)Android.saveCsv(data);
   else if(dl)await dl.save({filename:'branch-scores.csv',data});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='branch-scores.csv';a.click()}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=only?only.name+' '+d+'.csv':'branch-scores.csv';a.click()}}
  catch(e){$('msg').textContent='لم يتم حفظ الملف'}}
 $('back').onclick=()=>{cur=null;armed=null;render();scrollTo(0,0)};
 $('main').addEventListener('click',e=>{
@@ -84,7 +87,7 @@ $('main').addEventListener('click',e=>{
  if(t.dataset.open){cur=t.dataset.open;open={0:1};filter=false;render();scrollTo(0,0);return}
  if(t.id==='add'){const n=$('nb').value.trim();if(!n)return $('nb').focus();const id='n'+Date.now().toString(36);save({id,name:n,a:'-'.repeat(N),notes:{},history:[]});cur=id;open={0:1};render();scrollTo(0,0);return}
  if(t.id==='csv')return exportCsv();
- const b=cur&&get(cur);if(!b)return;const was=armed;armed=null;
+ const b=cur&&get(cur);if(!b)return;if(t.id==='send')return exportCsv(b);const was=armed;armed=null;
  if(t.dataset.i){const a=b.a.split('');a[+t.dataset.i]=t.dataset.v;b.a=a.join('');save(b)}
  else if(t.id==='flt')filter=!filter;
  else if(t.id==='new'){if(was!=='new')armed='new';else{b.a='-'.repeat(N);b.notes={};save(b)}}
