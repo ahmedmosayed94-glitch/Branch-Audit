@@ -47,12 +47,26 @@ function save(b){docs[b.id]=b;
  else try{localStorage.setItem(KEY,JSON.stringify(docs));$('status').textContent='تم الحفظ على هذا الجهاز'}catch(e){$('status').textContent='تنبيه: المتصفح لا يحفظ البيانات'}}
 function render(){
  if(!ready){$('main').innerHTML='<p class="mu">جار التحميل…</p>';return}
- const b=cur&&get(cur);$('back').hidden=!b;$('title').textContent=b?b.name:'تقييم الفروع';
- b?renderBranch(b):renderHome()}
+ const b=cur&&get(cur),dash=cur==='#dash';$('back').hidden=!b&&!dash;$('title').textContent=b?b.name:dash?'لوحة المتابعة':'تقييم الفروع';
+ b?renderBranch(b):dash?renderDash():renderHome()}
+function renderDash(){
+ const l=branches().map(b=>({b,s:score(b.a)})).filter(x=>x.s.n).sort((x,y)=>y.s.pc-x.s.pc);
+ if(!l.length){$('main').innerHTML='<div class="card">لا توجد تقييمات بعد. قيّم فرعاً واحداً على الأقل.</div>';return}
+ const avg=v=>v.length?v.reduce((t,x)=>t+x,0)/v.length:null;
+ const line=(name,pc)=>`<div style="margin-top:8px"><div class="row"><span>${name}</span><b style="color:${grade(pc)[1]}">${pct(pc)}</b></div>${bar(pc)}</div>`;
+ const count=v=>l.reduce((t,x)=>t+x.b.a.split('').filter(c=>c===v).length,0);
+ const kpi=(t,v,c)=>`<div class="card" style="margin:0;text-align:center"><div class="big" style="color:${c}">${v}</div><div class="mu">${t}</div></div>`;
+ const secs=D.sections.map((n,k)=>({n,pc:avg(l.map(x=>score(x.b.a,k).pc).filter(v=>v!=null))})).filter(x=>x.pc!=null).sort((x,y)=>x.pc-y.pc);
+ const weak=D.items.map((it,i)=>({it,i,no:l.filter(x=>x.b.a[i]==='0'),mid:l.filter(x=>x.b.a[i]==='1')})).filter(x=>x.no.length||x.mid.length).sort((x,y)=>(y.no.length*5+y.mid.length*2)-(x.no.length*5+x.mid.length*2)).slice(0,10);
+ $('main').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${kpi('المتوسط العام',pct(avg(l.map(x=>x.s.pc))),grade(avg(l.map(x=>x.s.pc)))[1])}${kpi('فروع مقيّمة',l.length,'inherit')}${kpi('بنود غير مكتملة',count('0'),'var(--no)')}${kpi('بنود جاري تنفيذها',count('1'),'var(--mid)')}</div>
+ <div class="card"><b>ترتيب الفروع</b>${l.map(x=>line(esc(x.b.name),x.s.pc)).join('')}</div>
+ <div class="card"><b>الأقسام (من الأضعف)</b>${secs.map(x=>line(x.n,x.pc)).join('')}</div>
+ <div class="card"><b>أكثر البنود احتياجاً للتحسين</b>${weak.map(x=>`<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px">${x.i+1}. ${x.it[1]}<div class="mu">${x.no.length?'غير مكتمل: '+x.no.map(y=>esc(y.b.name)).join('، '):''}${x.no.length&&x.mid.length?'<br>':''}${x.mid.length?'جاري: '+x.mid.map(y=>esc(y.b.name)).join('، '):''}</div></div>`).join('')||'<div class="mu">كل البنود مكتملة</div>'}</div>
+ <div class="card"><b>التطور بالتاريخ</b>${l.filter(x=>x.b.history.length).map(x=>`<div style="margin-top:12px"><u>${esc(x.b.name)}</u>${x.b.history.slice(-6).map(e=>line(esc(e.d),e.pc)).join('')}</div>`).join('')||'<div class="mu">احفظ التقييمات في السجل ليظهر التطور</div>'}</div>`}
 function renderHome(){
  const l=branches().map(b=>({b,s:score(b.a)})).sort((x,y)=>(y.s.pc??-1)-(x.s.pc??-1));
  const r=l.filter(x=>x.s.n), avg=r.length?r.reduce((t,x)=>t+x.s.pc,0)/r.length:null;
- $('main').innerHTML=`<div class="card"><div class="mu">متوسط الفروع المقيّمة</div><div class="big">${pct(avg)}</div>${bar(avg)}</div>`+
+ $('main').innerHTML=`<button id="dash" class="p" style="width:100%;margin-bottom:10px">لوحة المتابعة (Dashboard)</button><div class="card"><div class="mu">متوسط الفروع المقيّمة</div><div class="big">${pct(avg)}</div>${bar(avg)}</div>`+
  l.map((x,i)=>`<div class="card" data-open="${esc(x.b.id)}" role="button" tabindex="0"><div class="row"><b>${i+1}. ${esc(x.b.name)}</b>${badge(x.s)}</div><div class="row"><span class="big">${pct(x.s.pc)}</span><span class="mu">${x.s.p} نقطة · ${x.s.n}/${N} بند</span></div>${bar(x.s.pc)}</div>`).join('')+
  `<div class="card"><label for="nb">إضافة فرع جديد</label><div class="row"><input id="nb" placeholder="اسم الفرع"><button class="p" id="add">إضافة</button></div></div>
  <button id="all" class="p" style="width:100%">تصدير كل التقييمات (Excel)</button><p id="msg" class="mu"></p>`}
@@ -120,6 +134,7 @@ $('main').addEventListener('click',e=>{
  const t=e.target.closest('button,[data-open]');if(!t)return;
  if(t.dataset.open){cur=t.dataset.open;open={};filter=false;render();scrollTo(0,0);return}
  if(t.id==='add'){const n=$('nb').value.trim();if(!n)return $('nb').focus();const id='n'+Date.now().toString(36);save({id,name:n,a:'-'.repeat(N),notes:{},history:[]});cur=id;open={};render();scrollTo(0,0);return}
+ if(t.id==='dash'){cur='#dash';render();scrollTo(0,0);return}
  if(t.id==='all')return exportXlsx(allEvals(),'تقييم الفروع '+today(),false);
  const b=cur&&get(cur);if(!b)return;if(t.id==='send')return exportXlsx([current(b)],b.name+' '+current(b).d,true);
  if(t.dataset.hist!=null){const x=b.history[+t.dataset.hist];return exportXlsx([{name:b.name,d:x.d,a:x.a,notes:x.notes||{},saved:true}],b.name+' '+x.d,true)}const was=armed;armed=null;
