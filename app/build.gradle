@@ -3,6 +3,7 @@ android {
     namespace 'com.branchaudit.app'
     compileSdk 35
     defaultConfig { applicationId 'com.branchaudit.app'; minSdk 24; targetSdk 34; versionCode 3; versionName '1.2' }
+    signingConfigs { debug { storeFile rootProject.file('debug.keystore') } }
     lint { checkReleaseBuilds false }
 }
 dependencies { implementation 'androidx.core:core:1.13.1' }
