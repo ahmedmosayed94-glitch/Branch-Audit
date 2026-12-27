@@ -49,7 +49,20 @@ function render(){
  if(!ready){$('main').innerHTML='<p class="mu">جار التحميل…</p>';return}
  const b=cur&&get(cur),dash=cur==='#dash';$('back').hidden=!b&&!dash;$('title').textContent=b?b.name:dash?'لوحة المتابعة':'تقييم الفروع';
  b?renderBranch(b):dash?renderDash():renderHome()}
+let pick=null;
+const chips=()=>`<div class="row wrap" style="justify-content:flex-start;margin-bottom:10px">${[{id:'',name:'كل الفروع'},...branches()].map(b=>`<button data-pick="${esc(b.id)}" class="${(pick||'')===b.id?'p':''}">${esc(b.name)}</button>`).join('')}</div>`;
+function branchDash(b){
+ const s=score(b.a),n=v=>b.a.split('').filter(c=>c===v).length;
+ const color={'2':'var(--ok)','1':'var(--mid)','0':'var(--no)'};
+ const kpi=(t,v,c)=>`<div class="card" style="margin:0;text-align:center"><div class="big" style="color:${c}">${v}</div><div class="mu">${t}</div></div>`;
+ $('main').innerHTML=chips()+`<div class="card"><div class="row"><span class="big">${pct(s.pc)}</span>${badge(s)}</div>${bar(s.pc)}<div class="mu">${s.p} من ${N*5} نقطة · تاريخ التقييم ${esc(b.date||today())}</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${kpi('مكتمل',n('2'),color[2])}${kpi('جاري',n('1'),color[1])}${kpi('غير مكتمل',n('0'),color[0])}${kpi('لم يقيم',N-s.n,'var(--mu)')}</div>`+
+ D.sections.map((name,k)=>{const q=score(b.a,k);return`<div class="card"><div class="row"><b>${name}</b><b style="color:${grade(q.pc)[1]}">${pct(q.pc)}</b></div>${bar(q.pc)}<div class="mu">${q.p} من ${q.t*5} نقطة</div>`+
+  D.items.map((it,i)=>[it,i]).filter(([it])=>it[0]===k).map(([it,i])=>`<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><div>${i+1}. ${it[1]}</div><div class="mu en">${esc(it[2])}</div><div class="row"><b style="color:${color[b.a[i]]||'var(--mu)'}">${ST[b.a[i]]||'لم يقيم'}</b><span class="mu">${PTS[b.a[i]]??'—'} / 5</span></div>${b.notes[i]?`<div class="mu">ملاحظة: ${esc(b.notes[i])}</div>`:''}</div>`).join('')+`</div>`}).join('')+
+ `<div class="card"><b>التطور بالتاريخ</b>${b.history.map(e=>`<div style="margin-top:8px"><div class="row"><span>${esc(e.d)}</span><b>${pct(e.pc)}</b></div>${bar(e.pc)}</div>`).join('')||'<div class="mu">لا توجد تقييمات محفوظة بعد</div>'}</div>
+ <button class="p" id="bx" style="width:100%">إرسال تقرير الفرع (Excel)</button><p id="msg" class="mu"></p>`}
 function renderDash(){
+ const one=pick&&get(pick);if(one)return branchDash(one);pick=null;
  const l=branches().map(b=>({b,s:score(b.a)})).filter(x=>x.s.n).sort((x,y)=>y.s.pc-x.s.pc);
  if(!l.length){$('main').innerHTML='<div class="card">لا توجد تقييمات بعد. قيّم فرعاً واحداً على الأقل.</div>';return}
  const avg=v=>v.length?v.reduce((t,x)=>t+x,0)/v.length:null;
@@ -58,7 +71,7 @@ function renderDash(){
  const kpi=(t,v,c)=>`<div class="card" style="margin:0;text-align:center"><div class="big" style="color:${c}">${v}</div><div class="mu">${t}</div></div>`;
  const secs=D.sections.map((n,k)=>({n,pc:avg(l.map(x=>score(x.b.a,k).pc).filter(v=>v!=null))})).filter(x=>x.pc!=null).sort((x,y)=>x.pc-y.pc);
  const weak=D.items.map((it,i)=>({it,i,no:l.filter(x=>x.b.a[i]==='0'),mid:l.filter(x=>x.b.a[i]==='1')})).filter(x=>x.no.length||x.mid.length).sort((x,y)=>(y.no.length*5+y.mid.length*2)-(x.no.length*5+x.mid.length*2)).slice(0,10);
- $('main').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${kpi('المتوسط العام',pct(avg(l.map(x=>x.s.pc))),grade(avg(l.map(x=>x.s.pc)))[1])}${kpi('فروع مقيّمة',l.length,'inherit')}${kpi('بنود غير مكتملة',count('0'),'var(--no)')}${kpi('بنود جاري تنفيذها',count('1'),'var(--mid)')}</div>
+ $('main').innerHTML=chips()+`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">${kpi('المتوسط العام',pct(avg(l.map(x=>x.s.pc))),grade(avg(l.map(x=>x.s.pc)))[1])}${kpi('فروع مقيّمة',l.length,'inherit')}${kpi('بنود غير مكتملة',count('0'),'var(--no)')}${kpi('بنود جاري تنفيذها',count('1'),'var(--mid)')}</div>
  <div class="card"><b>ترتيب الفروع</b>${l.map(x=>line(esc(x.b.name),x.s.pc)).join('')}</div>
  <div class="card"><b>الأقسام (من الأضعف)</b>${secs.map(x=>line(x.n,x.pc)).join('')}</div>
  <div class="card"><b>أكثر البنود احتياجاً للتحسين</b>${weak.map(x=>`<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px">${x.i+1}. ${x.it[1]}<div class="mu">${x.no.length?'غير مكتمل: '+x.no.map(y=>esc(y.b.name)).join('، '):''}${x.no.length&&x.mid.length?'<br>':''}${x.mid.length?'جاري: '+x.mid.map(y=>esc(y.b.name)).join('، '):''}</div></div>`).join('')||'<div class="mu">كل البنود مكتملة</div>'}</div>
@@ -134,7 +147,9 @@ $('main').addEventListener('click',e=>{
  const t=e.target.closest('button,[data-open]');if(!t)return;
  if(t.dataset.open){cur=t.dataset.open;open={};filter=false;render();scrollTo(0,0);return}
  if(t.id==='add'){const n=$('nb').value.trim();if(!n)return $('nb').focus();const id='n'+Date.now().toString(36);save({id,name:n,a:'-'.repeat(N),notes:{},history:[]});cur=id;open={};render();scrollTo(0,0);return}
- if(t.id==='dash'){cur='#dash';render();scrollTo(0,0);return}
+ if(t.dataset.pick!=null){pick=t.dataset.pick;render();scrollTo(0,0);return}
+ if(t.id==='bx'){const c=current(get(pick));return exportXlsx([c],c.name+' '+c.d,true)}
+ if(t.id==='dash'){pick=null;cur='#dash';render();scrollTo(0,0);return}
  if(t.id==='all')return exportXlsx(allEvals(),'تقييم الفروع '+today(),false);
  const b=cur&&get(cur);if(!b)return;if(t.id==='send')return exportXlsx([current(b)],b.name+' '+current(b).d,true);
  if(t.dataset.hist!=null){const x=b.history[+t.dataset.hist];return exportXlsx([{name:b.name,d:x.d,a:x.a,notes:x.notes||{},saved:true}],b.name+' '+x.d,true)}const was=armed;armed=null;
