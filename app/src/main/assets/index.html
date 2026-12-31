@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تقييم الفروع">
+<meta name="theme-color" content="#14532d">
 <title>تقييم الفروع</title>
 <meta name="claude:search" content="A branch food-safety audit checklist in Arabic. Users rate each item, get a score and grade per branch, add branches, keep inspection history and export CSV.">
 <style>
@@ -22,6 +27,7 @@ button.p{background:var(--br);color:var(--onbr);border-color:var(--br)}input,tex
 .seg button[aria-pressed=true]{color:#fff;border-color:transparent}
 .s2[aria-pressed=true]{background:var(--ok)}.s1[aria-pressed=true]{background:var(--mid)}.s0[aria-pressed=true]{background:var(--no)}
 summary{cursor:pointer;font-weight:600}.en{direction:ltr;text-align:left}
+input,textarea{font-size:16px}header{padding-top:calc(12px + env(safe-area-inset-top))}main{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -148,7 +154,9 @@ function exportXlsx(evals,name,share){
  if(!evals.length){$('msg').textContent='لا توجد تقييمات للتصدير بعد';return}
  const bytes=xlsx(evals),file=name.replace(/[\\/:*?"<>|]/g,'_')+'.xlsx';
  try{if(window.Android){let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));Android[share?'shareFile':'saveFile'](btoa(bin),file)}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=file;a.click()}}
+  else{const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',f=new File([bytes],file,{type});
+   const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=file;a.click()};
+   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')down()});else down()}}
  catch(e){$('msg').textContent='لم يتم حفظ الملف'}}
 $('back').onclick=()=>{cur=null;armed=null;render();scrollTo(0,0)};
 $('main').addEventListener('click',e=>{
@@ -176,6 +184,7 @@ function local(){try{docs=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}re
  dl=await claude.use('downloads');db=await claude.use('db');if(!db)return local();
  db.collection('branches').onSnapshot(s=>{docs={};s.docs.forEach(d=>docs[d.id]=JSON.parse(JSON.stringify(d.data())));ready=true;
   if(!document.activeElement?.matches('input'))render()},()=>{$('status').textContent='تعذر تحميل البيانات'})})();
+if(location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.()}
 </script>
 </body>
 </html>
